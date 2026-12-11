@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NLP Studio — Grammar Correction & Predictive Text</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-alt: #0b1220;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --green: #34d399;
+      --green-soft: rgba(52, 211, 153, 0.18);
+      --red: #fb7185;
+      --red-soft: rgba(251, 113, 133, 0.18);
+      --amber: #fbbf24;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top right, #1e293b, #0f172a 60%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 28px 20px 60px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 24px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+    h1 {
+      margin: 0;
+      font-size: 1.55rem;
+      letter-spacing: -0.02em;
+    }
+    .subtitle {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .badge {
+      font-size: 0.78rem;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--accent);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 20px;
+    }
+    @media (max-width: 900px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
+    }
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .hint {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 400;
+    }
+    textarea {
+      width: 100%;
+      min-height: 145px;
+      background: var(--panel-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      font-size: 1rem;
+      font-family: inherit;
+      resize: vertical;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    textarea:focus {
+      border-color: var(--accent);
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+      align-items: center;
+    }
+    button {
+      border: none;
+      border-radius: 8px;
+      padding: 9px 15px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.08s, opacity 0.15s;
+    }
+    button:active { transform: scale(0.98); }
+    button.primary {
+      background: var(--accent);
+      color: #082f49;
+    }
+    button.success {
+      background: var(--green);
+      color: #022c22;
+    }
+    button.ghost {
+      background: var(--panel-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    .samples {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .sample-pill {
+      font-size: 0.78rem;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .sample-pill:hover {
+      border-color: var(--accent);
+      color: var(--text);
+    }
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      min-height: 38px;
+      margin-top: 8px;
+    }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: var(--text);
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+    .chip:hover { background: rgba(56, 189, 248, 0.25); }
+    .chip .prob {
+      font-size: 0.75rem;
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .diff-box {
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      min-height: 58px;
+      font-size: 0.96rem;
+    }
+    .diff-del {
+      background: var(--red-soft);
+      color: var(--red);
+      text-decoration: line-through;
+      padding: 1px 4px;
+      border-radius: 4px;
+      margin-right: 3px;
+    }
+    .diff-ins {
+      background: var(--green-soft);
+      color: var(--green);
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+    .completion-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .completion-item {
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: border-color 0.15s;
+    }
+    .completion-item:hover { border-color: var(--accent); }
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      margin-top: 20px;
+    }
+    .metric-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .metric-label { font-size: 0.78rem; color: var(--muted); }
+    .metric-value { font-size: 1.3rem; font-weight: 700; color: var(--accent); margin-top: 4px; }
+    .metric-sub { font-size: 0.76rem; color: var(--green); margin-top: 2px; }
+    .status-line { font-size: 0.8rem; color: var(--muted); margin-left: auto; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Grammar Correction &amp; Predictive Text Studio</h1>
+        <p class="subtitle">
+          Dual-Transformer NLP Assistant built with <code>google/flan-t5-small</code> + <code>distilbert/distilgpt2</code> on <code>Salesforce/wikitext-103-raw-v1</code>
+        </p>
+      </div>
+      <div class="badges" id="model-badges">
+        <span class="badge">Loading models...</span>
+      </div>
+    </header>
+
+    <div class="grid">
+      <!-- Left Column: Editor & Grammar Diff -->
+      <div class="card">
+        <h2>
+          Smart Compose &amp; Grammar Editor
+          <span class="hint">Press <b>Tab</b> to accept top next-word suggestion</span>
+        </h2>
+        <textarea id="editor" placeholder="Type a sentence with grammar errors or start a thought for predictive autocomplete..."></textarea>
+
+        <div class="toolbar">
+          <button class="primary" id="btn-assist">Check Grammar &amp; Predict</button>
+          <button class="success" id="btn-apply" disabled>Apply Grammar Fix</button>
+          <button class="ghost" id="btn-clear">Clear</button>
+          <span class="status-line" id="status-line">Ready</span>
+        </div>
+
+        <div class="samples">
+          <span class="sample-pill" data-text="She go to school yesterday and buyed a book.">Sample: Tense Error</span>
+          <span class="sample-pill" data-text="He dont like apples because it are sour.">Sample: SVA &amp; Contraction</span>
+          <span class="sample-pill" data-text="I has been waiting for you since two hour.">Sample: Aux &amp; Preposition</span>
+          <span class="sample-pill" data-text="Natural language processing allows computers to ">Sample: Predictive Prompt</span>
+          <span class="sample-pill" data-text="During the twentieth century, the city grew ">Sample: WikiText Continuation</span>
+        </div>
+
+        <h2 style="margin-top: 18px;">
+          Grammar Diff &amp; Corrected Output
+          <span class="hint" id="grammar-latency"></span>
+        </h2>
+        <div class="diff-box" id="diff-output">
+          <span style="color: var(--muted);">Type text and click "Check Grammar &amp; Predict" (or pause typing) to inspect corrections.</span>
+        </div>
+      </div>
+
+      <!-- Right Column: Predictive Text -->
+      <div class="card">
+        <h2>
+          Next-Word Predictions
+          <span class="hint" id="predict-latency"></span>
+        </h2>
+        <div class="chips" id="word-chips">
+          <span style="color: var(--muted); font-size: 0.88rem;">Suggestions will appear here...</span>
+        </div>
+
+        <h2 style="margin-top: 20px;">
+          Sentence Completions
+          <span class="hint">Click any completion to insert</span>
+        </h2>
+        <div class="completion-list" id="completion-list">
+          <div style="color: var(--muted); font-size: 0.88rem;">Generated continuations will appear here...</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Benchmark Metrics -->
+    <div class="metrics-grid" id="metrics-grid"></div>
+  </div>
+
+  <script>
+    const editor = document.getElementById("editor");
+    const btnAssist = document.getElementById("btn-assist");
+    const btnApply = document.getElementById("btn-apply");
+    const btnClear = document.getElementById("btn-clear");
+    const diffOutput = document.getElementById("diff-output");
+    const wordChips = document.getElementById("word-chips");
+    const completionList = document.getElementById("completion-list");
+    const statusLine = document.getElementById("status-line");
+    const grammarLatency = document.getElementById("grammar-latency");
+    const predictLatency = document.getElementById("predict-latency");
+    const modelBadges = document.getElementById("model-badges");
+    const metricsGrid = document.getElementById("metrics-grid");
+
+    let latestCorrected = "";
+    let topSuggestion = null;
+    let debounceTimer = null;
+
+    function escapeHtml(str) {
+      return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    function renderDiff(grammar) {
+      latestCorrected = grammar.corrected || "";
+      grammarLatency.textContent = `${grammar.latency_ms} ms`;
+      btnApply.disabled = !grammar.changed;
+
+      if (!grammar.original) {
+        diffOutput.innerHTML = '<span style="color: var(--muted);">No text entered.</span>';
+        return;
+      }
+      if (!grammar.changed) {
+        diffOutput.innerHTML = `<span style="color: var(--green);">✓ Looks grammatically clean:</span> ${escapeHtml(grammar.corrected)}`;
+        return;
+      }
+
+      const noSpaceBefore = /^[.,!?;:)\]]/;
+      let html = "";
+      grammar.edits.forEach((e) => {
+        let tokenHtml = "";
+        let rawText = "";
+        if (e.op === "equal") {
+          rawText = e.corrected;
+          tokenHtml = escapeHtml(e.corrected);
+        } else if (e.op === "delete") {
+          rawText = e.original;
+          tokenHtml = `<span class="diff-del">${escapeHtml(e.original)}</span>`;
+        } else if (e.op === "insert") {
+          rawText = e.corrected;
+          tokenHtml = `<span class="diff-ins">${escapeHtml(e.corrected)}</span>`;
+        } else if (e.op === "replace") {
+          rawText = e.corrected || e.original;
+          tokenHtml = `<span class="diff-del">${escapeHtml(e.original)}</span><span class="diff-ins">${escapeHtml(e.corrected)}</span>`;
+        }
+        if (!tokenHtml) return;
+        if (html && !noSpaceBefore.test(rawText)) {
+          html += " ";
+        }
+        html += tokenHtml;
+      });
+      diffOutput.innerHTML = html;
+    }
+
+    function renderPredictions(predictive) {
+      predictLatency.textContent = `${predictive.latency_ms} ms`;
+      wordChips.innerHTML = "";
+      topSuggestion = null;
+
+      if (!predictive.next_words || predictive.next_words.length === 0) {
+        wordChips.innerHTML = '<span style="color: var(--muted);">No candidates.</span>';
+      } else {
+        topSuggestion = predictive.next_words[0];
+        predictive.next_words.forEach((item) => {
+          const btn = document.createElement("button");
+          btn.className = "chip";
+          btn.type = "button";
+          btn.innerHTML = `<span>${escapeHtml(item.word)}</span><span class="prob">${(item.probability * 100).toFixed(1)}%</span>`;
+          btn.onclick = () => {
+            editor.value = item.completion + " ";
+            editor.focus();
+            runAssist();
+          };
+          wordChips.appendChild(btn);
+        });
+      }
+
+      completionList.innerHTML = "";
+      if (!predictive.completions || predictive.completions.length === 0) {
+        completionList.innerHTML = '<div style="color: var(--muted);">No completions generated.</div>';
+      } else {
+        predictive.completions.forEach((comp) => {
+          const div = document.createElement("div");
+          div.className = "completion-item";
+          div.textContent = comp;
+          div.onclick = () => {
+            editor.value = comp;
+            editor.focus();
+            runAssist();
+          };
+          completionList.appendChild(div);
+        });
+      }
+    }
+
+    async function runAssist() {
+      const text = editor.value;
+      if (!text.trim()) {
+        btnApply.disabled = true;
+        return;
+      }
+      statusLine.textContent = "Running models...";
+      try {
+        const res = await fetch("/api/assist", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text, top_k: 5, num_completions: 3 }),
+        });
+        const data = await res.json();
+        if (data.error) {
+          statusLine.textContent = data.error;
+          return;
+        }
+        renderDiff(data.grammar);
+        renderPredictions(data.predictive);
+        statusLine.textContent = "Updated";
+      } catch (err) {
+        statusLine.textContent = "Request failed";
+      }
+    }
+
+    async function runPredictOnly() {
+      const text = editor.value;
+      if (!text.trim()) return;
+      statusLine.textContent = "Predicting...";
+      try {
+        const res = await fetch("/api/predict", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text, top_k: 5, num_completions: 3 }),
+        });
+        const data = await res.json();
+        renderPredictions(data);
+        statusLine.textContent = "Suggestions ready";
+      } catch (err) {
+        statusLine.textContent = "Predict failed";
+      }
+    }
+
+    btnAssist.onclick = runAssist;
+    btnApply.onclick = () => {
+      if (latestCorrected) {
+        editor.value = latestCorrected;
+        runAssist();
+      }
+    };
+    btnClear.onclick = () => {
+      editor.value = "";
+      latestCorrected = "";
+      topSuggestion = null;
+      btnApply.disabled = true;
+      diffOutput.innerHTML = '<span style="color: var(--muted);">Cleared.</span>';
+      wordChips.innerHTML = "";
+      completionList.innerHTML = "";
+      statusLine.textContent = "Ready";
+    };
+
+    editor.addEventListener("input", () => {
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(runPredictOnly, 450);
+    });
+
+    editor.addEventListener("keydown", (e) => {
+      if (e.key === "Tab" && topSuggestion) {
+        e.preventDefault();
+        editor.value = topSuggestion.completion + " ";
+        runPredictOnly();
+      }
+    });
+
+    document.querySelectorAll(".sample-pill").forEach((el) => {
+      el.onclick = () => {
+        editor.value = el.getAttribute("data-text");
+        runAssist();
+      };
+    });
+
+    async function loadHealth() {
+      try {
+        const res = await fetch("/api/health");
+        const data = await res.json();
+        modelBadges.innerHTML = `
+          <span class="badge">Grammar: ${escapeHtml(data.grammar_model)}</span>
+          <span class="badge">Predictive: ${escapeHtml(data.predictive_model)}</span>
+          <span class="badge">Device: ${escapeHtml(data.device)}</span>
+        `;
+
+        const rep = data.evaluation_report;
+        if (rep) {
+          const gecBase = rep.grammar_correction?.wikitext_baseline;
+          const gecFt = rep.grammar_correction?.wikitext_finetuned;
+          const lmBase = rep.predictive_text?.wikitext_baseline;
+          const lmFt = rep.predictive_text?.wikitext_finetuned;
+          const convFt = rep.grammar_correction?.conversational_finetuned;
+
+          const cards = [];
+          if (gecFt) {
+            cards.push({
+              label: "WikiText GEC Exact Match",
+              value: `${(gecFt.exact_match * 100).toFixed(1)}%`,
+              sub: gecBase ? `Baseline: ${(gecBase.exact_match * 100).toFixed(1)}%` : "Fine-tuned Flan-T5",
+            });
+            cards.push({
+              label: "WikiText GEC F0.5 Score",
+              value: gecFt.f0_5_score.toFixed(3),
+              sub: gecBase ? `Baseline: ${gecBase.f0_5_score.toFixed(3)}` : "Edit Precision/Recall",
+            });
+          }
+          if (convFt) {
+            cards.push({
+              label: "Conversational GEC Match",
+              value: `${(convFt.exact_match * 100).toFixed(1)}%`,
+              sub: `F0.5: ${convFt.f0_5_score.toFixed(3)}`,
+            });
+          }
+          if (lmFt) {
+            cards.push({
+              label: "DistilGPT2 WikiText Perplexity",
+              value: `${lmFt.perplexity}`,
+              sub: lmBase ? `Baseline: ${lmBase.perplexity}` : "Lower is better",
+            });
+            cards.push({
+              label: "Next-Word Top-5 Accuracy",
+              value: `${(lmFt.top5_next_word_acc * 100).toFixed(1)}%`,
+              sub: `Top-1: ${(lmFt.top1_next_word_acc * 100).toFixed(1)}%`,
+            });
+          }
+          metricsGrid.innerHTML = cards
+            .map(
+              (c) => `
+              <div class="metric-card">
+                <div class="metric-label">${escapeHtml(c.label)}</div>
+                <div class="metric-value">${escapeHtml(String(c.value))}</div>
+                <div class="metric-sub">${escapeHtml(String(c.sub))}</div>
+              </div>`
+            )
+            .join("");
+        }
+      } catch (err) {
+        modelBadges.innerHTML = '<span class="badge">Offline / Error</span>';
+      }
+    }
+
+    loadHealth();
+  </script>
+</body>
+</html>

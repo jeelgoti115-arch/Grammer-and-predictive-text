@@ -1,0 +1,422 @@
+{
+  "dataset": {
+    "name": "Salesforce/wikitext",
+    "config": "wikitext-103-raw-v1",
+    "raw_splits": {
+      "train": 1801350,
+      "validation": 3760,
+      "test": 4358
+    },
+    "extracted_clean_sentences": {
+      "train": 800,
+      "validation": 80,
+      "test": 80
+    }
+  },
+  "grammar_correction": {
+    "training": {
+      "base_model": "google/flan-t5-small",
+      "output_dir": "models\\flan-t5-gec",
+      "train_samples": 840,
+      "val_samples": 80,
+      "steps": 160,
+      "elapsed_sec": 398.47,
+      "history": [
+        {
+          "epoch": 1,
+          "step": 105,
+          "train_loss": 0.1837,
+          "val_loss": 0.0918
+        },
+        {
+          "epoch": 2,
+          "step": 160,
+          "train_loss": 0.0926,
+          "val_loss": 0.1013
+        }
+      ]
+    },
+    "wikitext_baseline": {
+      "model_source": "google/flan-t5-small",
+      "num_examples": 80,
+      "exact_match": 0.1375,
+      "case_insensitive_match": 0.1875,
+      "edit_precision": 0.1724,
+      "edit_recall": 0.0515,
+      "f0_5_score": 0.1174,
+      "avg_char_similarity": 0.9692,
+      "input_char_similarity": 0.9753,
+      "samples": [
+        {
+          "input": "Du subsequently based himself in Sichuan for most of next five years.",
+          "predicted": "Du subsequently based himself in Sichuan for most of next five years.",
+          "reference": "Du subsequently based himself in Sichuan for most of the next five years."
+        },
+        {
+          "input": "He had elder brother, who died young.",
+          "predicted": "He had elder brother, who died young.",
+          "reference": "He had an elder brother, who died young."
+        },
+        {
+          "input": "He had a guest role in television series Judge John Deed in 2002.",
+          "predicted": "He had a guest role in television series Judge John Deed in 2002.",
+          "reference": "He had a guest role in the television series Judge John Deed in 2002."
+        },
+        {
+          "input": "By autumn of that year he were in financial trouble, and sent poems begging help to various acquaintances.",
+          "predicted": "by autumn of that year he were in financial trouble, and sent poems begging help to various acquaintances.",
+          "reference": "By the autumn of that year he was in financial trouble, and sent poems begging help to various acquaintances."
+        },
+        {
+          "input": "We have twelve poems to or about Li Bai from the younger poet, but only one in other direction.",
+          "predicted": "we have twelve poems to or about Li Bai from the younger poet, but only one in other direction.",
+          "reference": "We have twelve poems to or about Li Bai from the younger poet, but only one in the other direction."
+        },
+        {
+          "input": "In that year, he take civil service exam, likely in Chang 'an.",
+          "predicted": "in that year, he take civil service exam, likely in Chang 'an.",
+          "reference": "In that year, he took the civil service exam, likely in Chang 'an."
+        },
+        {
+          "input": "This period were Du Fu's last great poetic flowering, and here he write 400 poems in his dense, late style.",
+          "predicted": "This period were Du Fu's last great poetic flowering, and here he writes 400 poems in his dense, late style.",
+          "reference": "This period was Du Fu's last great poetic flowering, and here he wrote 400 poems in his dense, late style."
+        },
+        {
+          "input": "The relationship were somewhat one-sided, however.",
+          "predicted": "The relationship were somewhat one-sided, however.",
+          "reference": "The relationship was somewhat one-sided, however."
+        }
+      ]
+    },
+    "wikitext_finetuned": {
+      "model_source": "models\\flan-t5-gec",
+      "num_examples": 80,
+      "exact_match": 0.4875,
+      "case_insensitive_match": 0.4875,
+      "edit_precision": 0.7778,
+      "edit_recall": 0.5773,
+      "f0_5_score": 0.7273,
+      "avg_char_similarity": 0.9883,
+      "input_char_similarity": 0.9753,
+      "samples": [
+        {
+          "input": "Du subsequently based himself in Sichuan for most of next five years.",
+          "predicted": "Du subsequently based himself in Sichuan for most of the next five years.",
+          "reference": "Du subsequently based himself in Sichuan for most of the next five years."
+        },
+        {
+          "input": "He had elder brother, who died young.",
+          "predicted": "He had an elder brother, who died young.",
+          "reference": "He had an elder brother, who died young."
+        },
+        {
+          "input": "He had a guest role in television series Judge John Deed in 2002.",
+          "predicted": "He had a guest role in the television series Judge John Deed in 2002.",
+          "reference": "He had a guest role in the television series Judge John Deed in 2002."
+        },
+        {
+          "input": "By autumn of that year he were in financial trouble, and sent poems begging help to various acquaintances.",
+          "predicted": "By autumn of that year he was in financial trouble, and sent poems begging help to various acquaintances.",
+          "reference": "By the autumn of that year he was in financial trouble, and sent poems begging help to various acquaintances."
+        },
+        {
+          "input": "We have twelve poems to or about Li Bai from the younger poet, but only one in other direction.",
+          "predicted": "We have twelve poems to or about Li Bai from the younger poet, but only one in other direction.",
+          "reference": "We have twelve poems to or about Li Bai from the younger poet, but only one in the other direction."
+        },
+        {
+          "input": "In that year, he take civil service exam, likely in Chang 'an.",
+          "predicted": "In that year, he took a civil service exam, likely in Chang 'an.",
+          "reference": "In that year, he took the civil service exam, likely in Chang 'an."
+        },
+        {
+          "input": "This period were Du Fu's last great poetic flowering, and here he write 400 poems in his dense, late style.",
+          "predicted": "This period was Du Fu's last great poetic flowering, and here he wrote 400 poems in his dense, late style.",
+          "reference": "This period was Du Fu's last great poetic flowering, and here he wrote 400 poems in his dense, late style."
+        },
+        {
+          "input": "The relationship were somewhat one-sided, however.",
+          "predicted": "The relationship was somewhat one-sided, however.",
+          "reference": "The relationship was somewhat one-sided, however."
+        }
+      ]
+    },
+    "conversational_baseline": {
+      "model_source": "google/flan-t5-small",
+      "num_examples": 10,
+      "exact_match": 0.2,
+      "case_insensitive_match": 0.2,
+      "edit_precision": 0.4286,
+      "edit_recall": 0.1875,
+      "f0_5_score": 0.3409,
+      "avg_char_similarity": 0.9158,
+      "input_char_similarity": 0.9274,
+      "samples": [
+        {
+          "input": "She go to school yesterday and buyed a book.",
+          "predicted": "She bought a book.",
+          "reference": "She went to school yesterday and bought a book."
+        },
+        {
+          "input": "He dont like apples because it are sour.",
+          "predicted": "He don't like apples because it are sour.",
+          "reference": "He doesn't like apples because they are sour."
+        },
+        {
+          "input": "I has been waiting for you since two hour.",
+          "predicted": "I has been waiting for you since two hour.",
+          "reference": "I have been waiting for you for two hours."
+        },
+        {
+          "input": "They was playing football in the park yesterday.",
+          "predicted": "They were playing football in the park yesterday.",
+          "reference": "They were playing football in the park yesterday."
+        },
+        {
+          "input": "My friend live in London with his family.",
+          "predicted": "My friend live in London with his family.",
+          "reference": "My friend lives in London with his family."
+        },
+        {
+          "input": "We didn't saw nobody at the station.",
+          "predicted": "We didn't see nobody at the station.",
+          "reference": "We didn't see anybody at the station."
+        },
+        {
+          "input": "She is an good student who study every day.",
+          "predicted": "She is an good student who study every day.",
+          "reference": "She is a good student who studies every day."
+        },
+        {
+          "input": "The dogs barks loudly when someone knock on the door.",
+          "predicted": "The dogs bark loudly when someone knocks on the door.",
+          "reference": "The dogs bark loudly when someone knocks on the door."
+        }
+      ]
+    },
+    "conversational_finetuned": {
+      "model_source": "models\\flan-t5-gec",
+      "num_examples": 10,
+      "exact_match": 0.8,
+      "case_insensitive_match": 0.8,
+      "edit_precision": 0.875,
+      "edit_recall": 0.875,
+      "f0_5_score": 0.875,
+      "avg_char_similarity": 0.9855,
+      "input_char_similarity": 0.9274,
+      "samples": [
+        {
+          "input": "She go to school yesterday and buyed a book.",
+          "predicted": "She went to school yesterday and bought a book.",
+          "reference": "She went to school yesterday and bought a book."
+        },
+        {
+          "input": "He dont like apples because it are sour.",
+          "predicted": "He doesn't like apples because it is sour.",
+          "reference": "He doesn't like apples because they are sour."
+        },
+        {
+          "input": "I has been waiting for you since two hour.",
+          "predicted": "I have been waiting for you for two hours.",
+          "reference": "I have been waiting for you for two hours."
+        },
+        {
+          "input": "They was playing football in the park yesterday.",
+          "predicted": "They were playing football in the park yesterday.",
+          "reference": "They were playing football in the park yesterday."
+        },
+        {
+          "input": "My friend live in London with his family.",
+          "predicted": "My friend lives in London with his family.",
+          "reference": "My friend lives in London with his family."
+        },
+        {
+          "input": "We didn't saw nobody at the station.",
+          "predicted": "We didn't see nobody at the station.",
+          "reference": "We didn't see anybody at the station."
+        },
+        {
+          "input": "She is an good student who study every day.",
+          "predicted": "She is a good student who studies every day.",
+          "reference": "She is a good student who studies every day."
+        },
+        {
+          "input": "The dogs barks loudly when someone knock on the door.",
+          "predicted": "The dogs bark loudly when someone knocks on the door.",
+          "reference": "The dogs bark loudly when someone knocks on the door."
+        }
+      ]
+    }
+  },
+  "predictive_text": {
+    "training": {
+      "base_model": "distilbert/distilgpt2",
+      "output_dir": "models\\distilgpt2-wikitext",
+      "train_samples": 500,
+      "val_samples": 80,
+      "steps": 60,
+      "elapsed_sec": 140.51,
+      "history": [
+        {
+          "epoch": 1,
+          "step": 60,
+          "train_loss": 4.5366,
+          "val_perplexity": 83.61
+        }
+      ]
+    },
+    "wikitext_baseline": {
+      "model_source": "distilbert/distilgpt2",
+      "num_sentences": 80,
+      "evaluated_prefixes": 80,
+      "perplexity": 110.94,
+      "top1_next_word_acc": 0.3,
+      "top5_next_word_acc": 0.4625,
+      "samples": [
+        {
+          "prompt": "Robert Boulter is an English film,",
+          "actual_next": "television",
+          "top5_predicted": [
+            "television",
+            "and",
+            "TV",
+            "film",
+            "directed"
+          ]
+        },
+        {
+          "prompt": "He had a guest-starring role on the",
+          "actual_next": "television",
+          "top5_predicted": [
+            "show",
+            "hit",
+            "upcoming",
+            "new",
+            "sitcom"
+          ]
+        },
+        {
+          "prompt": "This was followed by a starring role in the play Herons written by Simon Stephens,",
+          "actual_next": "which",
+          "top5_predicted": [
+            "who",
+            "and",
+            "a",
+            "which",
+            "the"
+          ]
+        },
+        {
+          "prompt": "He had a guest role in the television",
+          "actual_next": "series",
+          "top5_predicted": [
+            "series",
+            "show",
+            "drama",
+            "adaptation",
+            "program"
+          ]
+        },
+        {
+          "prompt": "He was directed by John Tiffany and starred alongside Ben Whishaw, Shane Zaza,",
+          "actual_next": "Harry",
+          "top5_predicted": [
+            "and",
+            "Michael",
+            "David",
+            "Mark",
+            "John"
+          ]
+        },
+        {
+          "prompt": "In 2006, Boulter starred alongside Whishaw in the",
+          "actual_next": "play",
+          "top5_predicted": [
+            "film",
+            "hit",
+            "first",
+            "critically",
+            "comedy"
+          ]
+        }
+      ]
+    },
+    "wikitext_finetuned": {
+      "model_source": "models\\distilgpt2-wikitext",
+      "num_sentences": 80,
+      "evaluated_prefixes": 80,
+      "perplexity": 92.04,
+      "top1_next_word_acc": 0.25,
+      "top5_next_word_acc": 0.45,
+      "samples": [
+        {
+          "prompt": "Robert Boulter is an English film,",
+          "actual_next": "television",
+          "top5_predicted": [
+            "television",
+            "directed",
+            "and",
+            "director",
+            "written"
+          ]
+        },
+        {
+          "prompt": "He had a guest-starring role on the",
+          "actual_next": "television",
+          "top5_predicted": [
+            "show",
+            "role",
+            "hit",
+            "film",
+            "original"
+          ]
+        },
+        {
+          "prompt": "This was followed by a starring role in the play Herons written by Simon Stephens,",
+          "actual_next": "which",
+          "top5_predicted": [
+            "who",
+            "and",
+            "a",
+            "played",
+            "the"
+          ]
+        },
+        {
+          "prompt": "He had a guest role in the television",
+          "actual_next": "series",
+          "top5_predicted": [
+            "series",
+            "show",
+            "adaptation",
+            "drama",
+            "comedy"
+          ]
+        },
+        {
+          "prompt": "He was directed by John Tiffany and starred alongside Ben Whishaw, Shane Zaza,",
+          "actual_next": "Harry",
+          "top5_predicted": [
+            "and",
+            "John",
+            "Michael",
+            "David",
+            "Tom"
+          ]
+        },
+        {
+          "prompt": "In 2006, Boulter starred alongside Whishaw in the",
+          "actual_next": "play",
+          "top5_predicted": [
+            "role",
+            "first",
+            "film",
+            "lead",
+            "U"
+          ]
+        }
+      ]
+    }
+  }
+}
